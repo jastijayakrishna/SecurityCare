@@ -1,0 +1,49 @@
+{
+  "name": "ai-security-gateway",
+  "version": "1.0.0",
+  "description": "Prevents sensitive data leakage to AI services",
+  "main": "background.js",
+  "scripts": {
+    "build": "bash build.sh",
+    "build-windows": "build.bat",
+    "test": "jest",
+    "test-browser": "start test.html",
+    "validate": "node -e \"require('./detector.js'); console.log('✅ All modules load correctly')\"",
+    "package": "npm run build && echo 'Package ready for Chrome Web Store'",
+    "dev": "echo 'Load dist/ folder as unpacked extension in Chrome'"
+  },
+  "jest": {
+    "testEnvironment": "jsdom"
+  },
+  "keywords": [
+    "chrome-extension",
+    "security",
+    "privacy",
+    "ai",
+    "data-protection",
+    "sensitive-data",
+    "leak-prevention"
+  ],
+  "author": "AI Security Gateway Team",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ai-security-gateway/extension"
+  },
+  "bugs": {
+    "url": "https://github.com/ai-security-gateway/extension/issues"
+  },
+  "homepage": "https://github.com/ai-security-gateway/extension#readme",
+  "engines": {
+    "node": ">=14.0.0"
+  },
+  "devDependencies": {
+    "jest": "^29.7.0",
+    "jest-environment-jsdom": "^29.0.0"
+  },
+  "files": [
+    "dist/**/*",
+    "README.md",
+    "LICENSE"
+  ]
+}
