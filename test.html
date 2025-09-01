@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Security Gateway - Test Suite</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #0f172a;
+            color: #f1f5f9;
+            line-height: 1.6;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #7c3aed 0%, #3b82f6 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            margin: 0 0 8px 0;
+            font-size: 32px;
+            font-weight: 700;
+        }
+        
+        .header p {
+            margin: 0;
+            font-size: 16px;
+            opacity: 0.9;
+        }
+        
+        .test-section {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+        
+        .test-section h2 {
+            margin: 0 0 16px 0;
+            color: #3b82f6;
+            font-size: 20px;
+        }
+        
+        .test-input {
+            width: 100%;
+            min-height: 120px;
+            padding: 16px;
+            border: 2px solid #374151;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: 'SF Mono', 'Monaco', 'Inconsolata', monospace;
+            background: #0f172a;
+            color: #f1f5f9;
+            resize: vertical;
+        }
+        
+        .test-input:focus {
+            outline: none;
+            border-color: #3b82f6;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 12px;
+            margin: 16px 0;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .btn-primary {
+            background: #3b82f6;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #2563eb;
+            transform: translateY(-1px);
+        }
+        
+        .btn-secondary {
+            background: #374151;
+            color: #f1f5f9;
+            border: 1px solid #4b5563;
+        }
+        
+        .btn-secondary:hover {
+            background: #4b5563;
+        }
+        
+        .btn-success {
+            background: #059669;
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background: #047857;
+        }
+        
+        .results {
+            margin-top: 20px;
+            padding: 16px;
+            border-radius: 8px;
+            border-left: 4px solid;
+            font-size: 14px;
+        }
+        
+        .results-safe {
+            border-left-color: #059669;
+            background: #064e3b;
+            color: #a7f3d0;
+        }
+        
+        .results-warning {
+            border-left-color: #d97706;
+            background: #7c2d12;
+            color: #fed7aa;
+        }
+        
+        .results-blocked {
+            border-left-color: #dc2626;
+            background: #7f1d1d;
+            color: #fecaca;
+        }
+        
+        .results-error {
+            border-left-color: #7c3aed;
+            background: #581c87;
+            color: #e9d5ff;
+        }
+        
+        .finding-item {
+            background: #0f172a;
+            border: 1px solid #374151;
+            padding: 12px;
+            margin: 8px 0;
+            border-radius: 6px;
+        }
+        
+        .finding-type {
+            font-weight: 600;
+            color: #ef4444;
+            margin-bottom: 4px;
+        }
+        
+        .finding-details {
+            font-size: 12px;
+            color: #94a3b8;
+        }
+        
+        .sample-data {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 16px;
+            margin-top: 20px;
+        }
+        
+        .sample-card {
+            background: #0f172a;
+            border: 1px solid #374151;
+            padding: 16px;
+            border-radius: 8px;
+        }
+        
+        .sample-title {
+            font-weight: 600;
+            color: #3b82f6;
+            margin-bottom: 8px;
+        }
+        
+        .sample-content {
+            font-family: monospace;
+            font-size: 12px;
+            color: #cbd5e1;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+        
+        .automated-results {
+            background: #1e293b;
+            border: 1px solid #334155;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 16px;
+        }
+        
+        .test-summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+        
+        .summary-card {
+            text-align: center;
+            padding: 16px;
+            background: #0f172a;
+            border: 1px solid #374151;
+            border-radius: 8px;
+        }
+        
+        .summary-number {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+        
+        .summary-label {
+            font-size: 12px;
+            color: #94a3b8;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .success .summary-number { color: #059669; }
+        .warning .summary-number { color: #d97706; }
+        .error .summary-number { color: #dc2626; }
+        
+        .test-log {
+            background: #0f172a;
+            border: 1px solid #374151;
+            border-radius: 6px;
+            padding: 16px;
+            font-family: monospace;
+            font-size: 12px;
+            max-height: 300px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🛡️ AI Security Gateway</h1>
+        <p>On-Device Protection Test Suite - 100% Local Processing</p>
+    </div>
+
+    <div class="test-section">
+        <h2>🧪 Manual Testing Interface</h2>
+        <p>Enter text below to test the detection engine. All scanning happens locally in your browser.</p>
+        
+        <textarea 
+            class="test-input" 
+            id="testInput" 
+            placeholder="Enter text to test (try: SSN 123-45-6789, Credit Card 4111-1111-1111-1111, API Key sk-abc123...)"
+        ></textarea>
+        
+        <div class="button-group">
+            <button class="btn btn-primary" onclick="testDetection()">
+                🔍 Scan for Sensitive Data
+            </button>
+            <button class="btn btn-secondary" onclick="clearInput()">
+                🗑️ Clear
+            </button>
+            <button class="btn btn-success" onclick="runAllTests()">
+                ⚡ Run Full Test Suite
+            </button>
+        </div>
+        
+        <div id="testResults"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>📊 Sample Test Data</h2>
+        <p>Click any sample below to test detection:</p>
+        
+        <div class="sample-data">
+            <div class="sample-card">
+                <div class="sample-title">Social Security Numbers</div>
+                <div class="sample-content" onclick="loadSample(this.textContent)">SSN: 123-45-6789
+SSN: 987 65 4321
+SSN: 555444333</div>
+            </div>
+            
+            <div class="sample-card">
+                <div class="sample-title">Credit Cards</div>
+                <div class="sample-content" onclick="loadSample(this.textContent)">Visa: 4111-1111-1111-1111
+Mastercard: 5500-0000-0000-0004
+Amex: 3400-000000-00009</div>
+            </div>
+            
+            <div class="sample-card">
+                <div class="sample-title">API Keys</div>
+                <div class="sample-content" onclick="loadSample(this.textContent)">OpenAI: sk-abc123def456ghi789jkl012mno345
+AWS: AKIAIOSFODNN7EXAMPLE
+GitHub: ghp_abc123def456ghi789jkl012mno345pqr</div>
+            </div>
+            
+            <div class="sample-card">
+                <div class="sample-title">Private Keys</div>
+                <div class="sample-content" onclick="loadSample(this.textContent)">-----BEGIN RSA PRIVATE KEY-----
+MIIEpAIBAAKCAQEA7tCQ3f4eLQ...
+-----END RSA PRIVATE KEY-----</div>
+            </div>
+            
+            <div class="sample-card">
+                <div class="sample-title">Database Connections</div>
+                <div class="sample-content" onclick="loadSample(this.textContent)">postgres://user:pass@localhost:5432/db
+mongodb://admin:secret@mongo.com/app
+mysql://root:password@db.local/data</div>
+            </div>
+            
+            <div class="sample-card">
+                <div class="sample-title">Mixed Sensitive Data</div>
+                <div class="sample-content" onclick="loadSample(this.textContent)">Customer record:
+Email: john.doe@company.com
+SSN: 123-45-6789
+CC: 4111-1111-1111-1111
+API: sk-test123456789abcdef</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="test-section">
+        <h2>🔬 Automated Test Results</h2>
+        <div id="automatedResults">
+            <p>Click "Run Full Test Suite" to execute comprehensive tests.</p>
+        </div>
+    </div>
+
+    <script>
+        // Test data patterns
+        const TEST_PATTERNS = {
+            SSN: [
+                '123-45-6789',
+                '987 65 4321', 
+                '555444333'
+            ],
+            CREDIT_CARD: [
+                '4111111111111111', // Visa
+                '5500000000000004', // Mastercard
+                '340000000000009',  // Amex
+                '4111-1111-1111-1111' // With dashes
+            ],
+            API_KEY: [
+                'sk-abc123def456ghi789jkl012mno345pqr678stu',
+                'AKIAIOSFODNN7EXAMPLE',
+                'ghp_abc123def456ghi789jkl012mno345pqr678'
+            ],
+            PRIVATE_KEY: [
+                '-----BEGIN RSA PRIVATE KEY-----\\nMIIEpAIB...\\n-----END RSA PRIVATE KEY-----',
+                '-----BEGIN EC PRIVATE KEY-----\\nMHcCAQEE...\\n-----END EC PRIVATE KEY-----'
+            ],
+            EMAIL: [
+                'user@example.com',
+                'test.email+tag@domain.co.uk'
+            ],
+            PHONE: [
+                '555-123-4567',
+                '(555) 123-4567',
+                '+1-555-123-4567'
+            ],
+            SAFE: [
+                'This is just normal text',
+                'No sensitive information here',
+                'Random numbers: 42, 100, 2023'
+            ]
+        };
+
+        // Initialize Web Worker scanner (inline for testing)
+        let worker;
+        
+        function initializeWorker() {
+            if (worker) return;
+            
+            // Create worker with the same scanner code from bridge.js
+            const workerCode = \`
+                // Same scanner code as in bridge.js
+                const PATTERNS = {
+                    SSN: [/\\\\b\\\\d{3}-\\\\d{2}-\\\\d{4}\\\\b/g, /\\\\b\\\\d{3}\\\\s\\\\d{2}\\\\s\\\\d{4}\\\\b/g, /\\\\b\\\\d{9}\\\\b/g],
+                    AWS_ACCESS: /\\\\b(AKIA[0-9A-Z]{16})\\\\b/g,
+                    GITHUB_TOKEN: /\\\\b(ghp_[a-zA-Z0-9]{36})\\\\b/g,
+                    OPENAI_API: /\\\\b(sk-[a-zA-Z0-9]{48})\\\\b/g,
+                    RSA_PRIVATE: /-----BEGIN RSA PRIVATE KEY-----[\\\\s\\\\S]*?-----END RSA PRIVATE KEY-----/g,
+                    CREDIT_CARD: /\\\\b(?:\\\\d[ -]*?){13,19}\\\\b/g,
+                    EMAIL: /\\\\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\\\.[A-Z|a-z]{2,}\\\\b/g,
+                    PHONE_US: /\\\\b\\\\d{3}[-.]?\\\\d{3}[-.]?\\\\d{4}\\\\b/g
+                };
+                
+                const WEIGHTS = {
+                    RSA_PRIVATE: 100, AWS_ACCESS: 95, GITHUB_TOKEN: 90, OPENAI_API: 90,
+                    CREDIT_CARD: 80, SSN: 85, EMAIL: 25, PHONE_US: 30
+                };
+                
+                function luhnCheck(cardNumber) {
+                    const cleaned = cardNumber.replace(/\\\\D/g, '');
+                    if (cleaned.length < 13 || cleaned.length > 19) return false;
+                    let sum = 0, isEven = false;
+                    for (let i = cleaned.length - 1; i >= 0; i--) {
+                        let digit = parseInt(cleaned[i], 10);
+                        if (isEven) { digit *= 2; if (digit > 9) digit -= 9; }
+                        sum += digit; isEven = !isEven;
+                    }
+                    return sum % 10 === 0;
+                }
+                
+                function scan(text) {
+                    const findings = [];
+                    for (const [type, pattern] of Object.entries(PATTERNS)) {
+                        const matches = text.match(pattern) || [];
+                        for (const match of matches) {
+                            if (type === 'CREDIT_CARD' && !luhnCheck(match)) continue;
+                            findings.push({ type, value: match.substring(0, 8) + '...', severity: WEIGHTS[type] || 0 });
+                        }
+                    }
+                    return findings;
+                }
+                
+                function calculateScore(findings) {
+                    return Math.min(100, findings.reduce((sum, f) => sum + f.severity, 0));
+                }
+                
+                self.onmessage = function(e) {
+                    const { id, text } = e.data;
+                    const findings = scan(text);
+                    const score = calculateScore(findings);
+                    self.postMessage({ id, findings, score, totalFindings: findings.length });
+                };
+            \`;
+            
+            worker = new Worker(URL.createObjectURL(new Blob([workerCode], {type: 'text/javascript'})));
+        }
+        
+        // Test detection function
+        async function testDetection() {
+            const input = document.getElementById('testInput').value;
+            const resultsDiv = document.getElementById('testResults');
+            
+            if (!input.trim()) {
+                resultsDiv.innerHTML = '<div class="results results-error">Please enter some text to test.</div>';
+                return;
+            }
+            
+            try {
+                initializeWorker();
+                
+                const result = await new Promise((resolve) => {
+                    const id = Date.now();
+                    worker.onmessage = (e) => {
+                        if (e.data.id === id) resolve(e.data);
+                    };
+                    worker.postMessage({ id, text: input });
+                });
+                
+                let className = 'results-safe';
+                let status = '✅ SAFE';
+                
+                if (result.score >= 70) {
+                    className = 'results-blocked';
+                    status = '🚫 CRITICAL RISK';
+                } else if (result.score >= 40) {
+                    className = 'results-blocked';
+                    status = '⚠️ HIGH RISK';
+                } else if (result.score >= 20) {
+                    className = 'results-warning';
+                    status = '⚠️ MEDIUM RISK';
+                } else if (result.findings.length > 0) {
+                    className = 'results-warning';
+                    status = '🔍 LOW RISK';
+                }
+                
+                const findingsList = result.findings.map(finding => \`
+                    <div class="finding-item">
+                        <div class="finding-type">\${finding.type.replace(/_/g, ' ')}</div>
+                        <div class="finding-details">Value: \${finding.value} | Severity: \${finding.severity}/100</div>
+                    </div>
+                \`).join('');
+                
+                resultsDiv.innerHTML = \`
+                    <div class="results \${className}">
+                        <h3>\${status}</h3>
+                        <p><strong>Risk Score:</strong> \${result.score}/100</p>
+                        <p><strong>Findings:</strong> \${result.totalFindings} sensitive items detected</p>
+                        \${findingsList}
+                    </div>
+                \`;
+                
+            } catch (error) {
+                resultsDiv.innerHTML = \`
+                    <div class="results results-error">
+                        <h3>🚫 Error</h3>
+                        <p>Detection failed: \${error.message}</p>
+                    </div>
+                \`;
+            }
+        }
+        
+        // Load sample data
+        function loadSample(text) {
+            document.getElementById('testInput').value = text;
+            testDetection();
+        }
+        
+        // Clear input
+        function clearInput() {
+            document.getElementById('testInput').value = '';
+            document.getElementById('testResults').innerHTML = '';
+        }
+        
+        // Run comprehensive test suite
+        async function runAllTests() {
+            const resultsDiv = document.getElementById('automatedResults');
+            resultsDiv.innerHTML = '<p>🔄 Running comprehensive test suite...</p>';
+            
+            initializeWorker();
+            
+            let totalTests = 0;
+            let passedTests = 0;
+            let failedTests = 0;
+            const testResults = [];
+            
+            // Test each pattern category
+            for (const [category, patterns] of Object.entries(TEST_PATTERNS)) {
+                for (const pattern of patterns) {
+                    totalTests++;
+                    
+                    try {
+                        const result = await new Promise((resolve) => {
+                            const id = Date.now() + Math.random();
+                            worker.onmessage = (e) => {
+                                if (e.data.id === id) resolve(e.data);
+                            };
+                            worker.postMessage({ id, text: pattern });
+                        });
+                        
+                        const expected = category !== 'SAFE';
+                        const detected = result.findings.length > 0;
+                        const passed = expected === detected;
+                        
+                        if (passed) passedTests++;
+                        else failedTests++;
+                        
+                        testResults.push({
+                            category,
+                            pattern: pattern.substring(0, 50) + (pattern.length > 50 ? '...' : ''),
+                            expected: expected ? 'DETECT' : 'SAFE',
+                            actual: detected ? 'DETECTED' : 'SAFE',
+                            score: result.score,
+                            passed
+                        });
+                        
+                    } catch (error) {
+                        failedTests++;
+                        testResults.push({
+                            category,
+                            pattern: pattern.substring(0, 50) + '...',
+                            expected: 'DETECT',
+                            actual: 'ERROR',
+                            score: 0,
+                            passed: false,
+                            error: error.message
+                        });
+                    }
+                }
+            }
+            
+            const successRate = ((passedTests / totalTests) * 100).toFixed(1);
+            
+            resultsDiv.innerHTML = \`
+                <div class="test-summary">
+                    <div class="summary-card success">
+                        <div class="summary-number">\${passedTests}</div>
+                        <div class="summary-label">Passed</div>
+                    </div>
+                    <div class="summary-card error">
+                        <div class="summary-number">\${failedTests}</div>
+                        <div class="summary-label">Failed</div>
+                    </div>
+                    <div class="summary-card">
+                        <div class="summary-number">\${totalTests}</div>
+                        <div class="summary-label">Total Tests</div>
+                    </div>
+                    <div class="summary-card \${successRate >= 95 ? 'success' : successRate >= 80 ? 'warning' : 'error'}">
+                        <div class="summary-number">\${successRate}%</div>
+                        <div class="summary-label">Success Rate</div>
+                    </div>
+                </div>
+                
+                <div class="test-log">
+\${testResults.map(test => \`[\${test.passed ? '✅ PASS' : '❌ FAIL'}] \${test.category}: \${test.expected} -> \${test.actual} (Score: \${test.score})\`).join('\\n')}
+
+🎯 Test Summary:
+- Total Tests: \${totalTests}
+- Passed: \${passedTests}
+- Failed: \${failedTests} 
+- Success Rate: \${successRate}%
+
+\${successRate >= 95 ? '🎉 Excellent! Detection engine is working perfectly.' : 
+  successRate >= 80 ? '✅ Good! Minor issues detected.' : 
+  '⚠️ Issues found. Detection engine needs attention.'}
+                </div>
+            \`;
+        }
+        
+        // Auto-focus input
+        document.getElementById('testInput').focus();
+    </script>
+</body>
+</html>

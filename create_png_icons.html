@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generate PNG Icons</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .icon-preview {
+            display: inline-block;
+            margin: 20px;
+            text-align: center;
+            border: 1px solid #ccc;
+            padding: 10px;
+        }
+        canvas {
+            border: 1px solid #ddd;
+            margin: 10px;
+        }
+        button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 10px;
+        }
+        button:hover {
+            background: #5a6fd8;
+        }
+    </style>
+</head>
+<body>
+    <h1>AI Security Gateway - Icon Generator</h1>
+    <p>Click the buttons below to generate and download PNG icons for the Chrome extension.</p>
+    
+    <div id="iconContainer">
+        <!-- Icons will be generated here -->
+    </div>
+    
+    <button onclick="generateAllIcons()">Generate All Icons</button>
+    
+    <script>
+        function createIcon(size) {
+            const canvas = document.createElement('canvas');
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext('2d');
+            
+            // Enable antialiasing
+            ctx.imageSmoothingEnabled = true;
+            ctx.imageSmoothingQuality = 'high';
+            
+            // Background circle
+            const margin = size * 0.125;
+            const radius = (size - margin * 2) / 2;
+            const centerX = size / 2;
+            const centerY = size / 2;
+            
+            // Gradient background
+            const gradient = ctx.createLinearGradient(0, 0, size, size);
+            gradient.addColorStop(0, '#764ba2');
+            gradient.addColorStop(1, '#667eea');
+            
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, radius, 0, 2 * Math.PI);
+            ctx.fillStyle = gradient;
+            ctx.fill();
+            
+            // Shield shape
+            const shieldMargin = size * 0.25;
+            const shieldWidth = size - (shieldMargin * 2);
+            const shieldHeight = shieldWidth * 1.2;
+            
+            const top = shieldMargin;
+            const bottom = Math.min(top + shieldHeight, size - shieldMargin);
+            const left = shieldMargin;
+            const right = left + shieldWidth;
+            const shieldCenterX = left + shieldWidth / 2;
+            
+            // Draw shield
+            ctx.beginPath();
+            ctx.moveTo(shieldCenterX, top);
+            ctx.lineTo(right, top + shieldWidth * 0.25);
+            ctx.lineTo(right, bottom - shieldWidth * 0.25);
+            ctx.lineTo(shieldCenterX, bottom);
+            ctx.lineTo(left, bottom - shieldWidth * 0.25);
+            ctx.lineTo(left, top + shieldWidth * 0.25);
+            ctx.closePath();
+            ctx.fillStyle = 'white';
+            ctx.fill();
+            
+            // Add shadow to shield
+            ctx.shadowColor = 'rgba(0, 0, 0, 0.2)';
+            ctx.shadowBlur = 2;
+            ctx.shadowOffsetX = 1;
+            ctx.shadowOffsetY = 1;
+            
+            // Lock symbol (for larger icons)
+            if (size >= 32) {
+                ctx.shadowColor = 'transparent';
+                
+                const lockSize = size / 6;
+                const lockX = shieldCenterX - lockSize / 2;
+                const lockY = top + shieldWidth / 3;
+                
+                // Lock body
+                ctx.fillStyle = '#667eea';
+                ctx.fillRect(lockX, lockY + lockSize / 2, lockSize, lockSize);
+                
+                // Lock shackle
+                ctx.strokeStyle = '#667eea';
+                ctx.lineWidth = Math.max(1, size / 32);
+                ctx.beginPath();
+                ctx.arc(shieldCenterX, lockY + lockSize / 4, lockSize / 3, Math.PI, 0, false);
+                ctx.stroke();
+                
+                // Keyhole (for very large icons)
+                if (size >= 48) {
+                    ctx.fillStyle = 'white';
+                    ctx.beginPath();
+                    ctx.arc(shieldCenterX, lockY + lockSize * 0.75, size / 32, 0, 2 * Math.PI);
+                    ctx.fill();
+                    
+                    ctx.fillRect(shieldCenterX - size / 64, lockY + lockSize * 0.8, size / 32, size / 24);
+                }
+            }
+            
+            // Warning indicator (for larger icons)
+            if (size >= 32) {
+                const warnSize = size / 6;
+                const warnX = right - warnSize / 2 - 2;
+                const warnY = top + 2;
+                
+                ctx.shadowColor = 'rgba(0, 0, 0, 0.3)';
+                ctx.shadowBlur = 2;
+                
+                ctx.beginPath();
+                ctx.arc(warnX, warnY + warnSize / 2, warnSize / 2, 0, 2 * Math.PI);
+                ctx.fillStyle = '#dc3545';
+                ctx.fill();
+                
+                // Exclamation mark
+                ctx.shadowColor = 'transparent';
+                ctx.fillStyle = 'white';
+                ctx.font = `bold ${size / 8}px Arial`;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('!', warnX, warnY + warnSize / 2);
+            }
+            
+            return canvas;
+        }
+        
+        function downloadCanvas(canvas, filename) {
+            const link = document.createElement('a');
+            link.download = filename;
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+        }
+        
+        function generateIcon(size) {
+            const canvas = createIcon(size);
+            
+            // Add to page for preview
+            const container = document.getElementById('iconContainer');
+            const div = document.createElement('div');
+            div.className = 'icon-preview';
+            div.innerHTML = `
+                <h3>Icon ${size}x${size}</h3>
+                ${canvas.outerHTML}
+                <br>
+                <button onclick="downloadIcon(${size})">Download icon${size}.png</button>
+            `;
+            container.appendChild(div);
+            
+            return canvas;
+        }
+        
+        function downloadIcon(size) {
+            const canvas = createIcon(size);
+            downloadCanvas(canvas, `icon${size}.png`);
+        }
+        
+        function generateAllIcons() {
+            const container = document.getElementById('iconContainer');
+            container.innerHTML = '';
+            
+            const sizes = [16, 48, 128];
+            sizes.forEach(size => {
+                generateIcon(size);
+            });
+            
+            // Auto-download all
+            setTimeout(() => {
+                sizes.forEach(size => {
+                    downloadIcon(size);
+                });
+            }, 1000);
+        }
+        
+        // Generate icons on load
+        window.addEventListener('load', () => {
+            generateAllIcons();
+        });
+    </script>
+</body>
+</html>
