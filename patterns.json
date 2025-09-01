@@ -1,0 +1,21 @@
+{
+  "version": "1.0.0",
+  "patterns": {
+    "critical": [
+      "AWS_KEY", "OPENAI_KEY", "ANTHROPIC_KEY", "GITHUB_TOKEN", 
+      "STRIPE_KEY", "PRIVATE_KEY", "SSN", "CREDIT_CARD", "DB_URL"
+    ],
+    "high": [
+      "JWT", "HIGH_ENTROPY"
+    ],
+    "medium": [
+      "EMAIL", "PHONE"
+    ]
+  },
+  "domains": [
+    "openai.com", "anthropic.com", "claude.ai", "gemini.google.com",
+    "perplexity.ai", "you.com", "bing.com", "poe.com",
+    "writesonic.com", "jasper.ai", "copy.ai", "notion.so",
+    "coda.io", "airtable.com"
+  ]
+}
